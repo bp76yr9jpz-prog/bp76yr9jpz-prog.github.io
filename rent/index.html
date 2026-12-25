@@ -12,7 +12,7 @@
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--cream);color:var(--ink);
 line-height:1.6;padding:24px 0;
 font-family:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
-.card{width:calc(100% - 48px);max-width:350px;background:#fff;border-radius:26px;padding:30px 26px 26px;
+.card{width:calc(100% - 48px);max-width:380px;background:#fff;border-radius:26px;padding:30px 24px 24px;
 box-shadow:0 1px 0 rgba(237,228,213,.9),0 26px 60px -40px rgba(72,52,32,.55);text-align:center}
 .brand{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:22px}
 .logo{width:30px;height:30px;border-radius:10px;background:var(--butter);display:grid;place-items:center;font-size:15px}
@@ -33,7 +33,7 @@ font-feature-settings:"tnum";line-height:1.15;margin:6px 0 2px}
 .field{margin-bottom:14px;text-align:left}
 .field span{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{flex:1;min-width:64px;padding:9px 0;border-radius:12px;border:1px solid var(--line);background:#FDFBF6;
+.chip{flex:1;min-width:60px;padding:9px 0;border-radius:12px;border:1px solid var(--line);background:#FDFBF6;
 font-size:12.5px;color:var(--ink);cursor:pointer;text-align:center;font-family:inherit}
 .chip.on{background:var(--butter);border-color:var(--butter);font-weight:600}
 input{width:100%;padding:11px 13px;border-radius:14px;border:1px solid var(--line);background:#FDFBF6;
@@ -42,11 +42,27 @@ font-size:14px;color:var(--ink);outline:none;font-family:inherit}
 font-weight:600;cursor:pointer;font-family:inherit}
 .btn:active{transform:translateY(1px)}
 .btn.olive{background:var(--olive);margin-top:12px}
+.btn.ghost{background:#FDFBF6;color:var(--muted);border:1px solid var(--line);margin-top:10px;font-weight:500}
 .out{margin-top:16px;display:none;text-align:left}
 .out.show{display:block}
 .out .link{background:#FBF7EF;border-radius:14px;padding:12px 14px;font-size:12.5px;color:var(--olive);
-word-break:break-all;line-height:1.5;max-height:120px;overflow:auto}
+word-break:break-all;line-height:1.5;max-height:110px;overflow:auto}
 .out .tip{font-size:12px;color:var(--muted);margin-top:10px}
+.sec{margin-top:24px;text-align:left;border-top:1px solid var(--line);padding-top:16px}
+.sec h3{margin:0 0 10px;font-size:12.5px;font-weight:600;color:var(--ink);display:flex;justify-content:space-between}
+.sec h3 em{font-style:normal;color:var(--muted);font-weight:400}
+.row{padding:12px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.r1{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.r1 b{font-size:13px;font-weight:600;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r1 i{font-style:normal;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--clay)}
+.r1 i.ok{color:var(--olive)}
+.r1 i.end{color:#A79C8B;font-size:12.5px;font-weight:500}
+.r2{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--muted);margin-top:2px}
+.mini{background:#FBF7EF;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:11.5px;
+color:var(--ink);font-family:inherit;cursor:pointer}
+.mini.hot{background:var(--butter);border-color:var(--butter);font-weight:600}
+.empty{font-size:12px;color:var(--muted);padding:14px 0}
 </style>
 </head>
 <body>
@@ -54,6 +70,7 @@ word-break:break-all;line-height:1.5;max-height:120px;overflow:auto}
 
 <script>
 var KEY = "rent-timer-2601";
+var LEDGER = "rent-ledger-2601";
 
 var card = document.getElementById("card");
 var q = new URLSearchParams(location.search);
@@ -68,11 +85,20 @@ function hm(ts){
   var d = new Date(ts);
   return pad(d.getHours())+":"+pad(d.getMinutes());
 }
+function dur(min){
+  return min >= 60 ? (Math.round(min/6)/10) + " 小时" : min + " 分钟";
+}
 function read(){
   try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; }
 }
 function save(o){
   try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+}
+function readLedger(){
+  try { var a = JSON.parse(localStorage.getItem(LEDGER) || "[]"); return a instanceof Array ? a : []; } catch (e) { return []; }
+}
+function saveLedger(a){
+  try { localStorage.setItem(LEDGER, JSON.stringify(a)); } catch (e) {}
 }
 function mkLink(m, n){
   return location.origin + location.pathname + "?m=" + m + "&n=" + n;
@@ -81,27 +107,25 @@ function mkLink(m, n){
 /* ---------- 卖家后台：不带 m 参数 ---------- */
 if (!q.get("m")) {
   card.style.textAlign = "left";
+  var ledger = readLedger();
+
   card.innerHTML =
-    '<div class="brand"><span class="logo">⏱</span><span><b>卖家后台 · 开租链接</b><i>生成后贴到闲鱼自动发货的卡密库</i></span></div>' +
-    '<div class="field"><span>时长</span><div class="chips" id="chips">' +
+    '<div class="brand"><span class="logo">⏱</span><span><b>租号台账</b><i>收款后点一下开租，自动记一单、自动倒数</i></span></div>' +
+    '<div class="field"><span>这单卖多长</span><div class="chips" id="chips">' +
       '<button class="chip" data-m="60">1 小时</button>' +
       '<button class="chip on" data-m="180">3 小时</button>' +
       '<button class="chip" data-m="480">8 小时</button>' +
       '<button class="chip" data-m="1440">24 小时</button>' +
     '</div></div>' +
-    '<div class="field"><span>或者自己填分钟数</span><input id="min" type="number" min="1" value="180"></div>' +
-    '<div class="field"><span>生成条数（最多 300）</span><input id="cnt" type="number" min="1" max="300" value="10"></div>' +
-    '<div class="field"><span>发货内容前缀（选填，每行会拼在最前面）</span>' +
-      '<input id="acc" placeholder="账号，例：start_abc  或留空">' +
-      '<input id="pwd" placeholder="密码，留空就只发链接" style="margin-top:8px"></div>' +
-    '<button class="btn" id="mkb">批量生成发货内容</button>' +
-    '<div class="out" id="outb"><div class="link" id="lnkb"></div>' +
-    '<div class="tip">一行一条，直接整段粘到鱼小二的「卡密库存」里。卖一单扣一条。</div>' +
-    '<button class="btn olive" id="cpb">复制全部</button></div>' +
-    '<button class="btn" id="mk" style="background:#3F5E34;margin-top:20px">只生成一条链接（自己测用）</button>' +
+    '<div class="field"><span>自己填分钟</span><input id="min" type="number" min="1" value="180"></div>' +
+    '<div class="field"><span>买家昵称 / 订单号（方便你对账）</span><input id="label" placeholder="选填，例：小王 3小时"></div>' +
+    '<button class="btn" id="open">开租，生成买家计时链接</button>' +
     '<div class="out" id="out"><div class="link" id="lnk"></div>' +
-    '<button class="btn olive" id="cp">复制这条链接</button></div>' +
-    '<button class="btn" id="clr" style="background:#8A8175;margin-top:20px">清除我这台手机的测试记录</button>';
+    '<div class="tip">把这条发给买家。他打开后开始倒数，关掉再开也会接着走。</div>' +
+    '<button class="btn olive" id="cp">复制发给他</button></div>' +
+    '<div class="sec"><h3>进行中的单 <em id="cnt"></em></h3><div id="list"></div></div>' +
+    '<button class="btn ghost" id="clr">清空台账（不影响买家）</button>' +
+    '<div class="tip" style="text-align:center;color:#A79C8B">台账存在这台手机里，换设备看不到。</div>';
 
   var chips = document.getElementById("chips");
   var min = document.getElementById("min");
@@ -117,55 +141,81 @@ if (!q.get("m")) {
       x.classList.toggle("on", x.getAttribute("data-m") === min.value);
     });
   };
+  function getMin(){ return Math.max(1, Math.min(43200, Number(min.value) || 180)); }
 
-  function getMin(){
-    return Math.max(1, Math.min(43200, Number(min.value) || 180));
+  function render(){
+    ledger = readLedger();
+    var now = Date.now(), live = 0;
+    ledger.forEach(function (r) { if (r.t + r.m*60000 > now) live++; });
+    document.getElementById("cnt").textContent = live + " 单在租 / 共 " + ledger.length + " 单";
+    var box = document.getElementById("list");
+    if (!ledger.length) { box.innerHTML = '<div class="empty">还没有开过租。上面选好时长，点“开租”就会出现第一条。</div>'; return; }
+    var html = "";
+    ledger.slice().reverse().forEach(function (r) {
+      var i = ledger.indexOf(r);
+      var left = r.t + r.m*60000 - now;
+      var cls = left <= 0 ? "end" : (left < r.m*60000*0.1 ? "" : "ok");
+      html += '<div class="row"><div class="r1"><b>' + (r.label || ("第 " + (i+1) + " 单")) +
+        '</b><i class="' + cls + '">' + (left <= 0 ? "已结束" : hms(left)) + '</i></div>' +
+        '<div class="r2"><span>' + dur(r.m) + ' · 开于 ' + hm(r.t) + ' · 到期 ' + hm(r.t + r.m*60000) + '</span>' +
+        '<span><button class="mini" data-copy="' + i + '">复制</button> ' +
+        (left <= 0 ? '<button class="mini hot" data-renew="' + i + '">续租</button>' : '') + '</span></div></div>';
+    });
+    box.innerHTML = html;
   }
 
-  document.getElementById("mk").onclick = function () {
-    var link = mkLink(getMin(), Date.now());
+  document.getElementById("open").onclick = function () {
+    var m = getMin(), n = Date.now(), label = (document.getElementById("label").value || "").trim();
+    var link = mkLink(m, n);
+    ledger = readLedger();
+    ledger.push({ t: n, m: m, n: n, label: label, link: link });
+    saveLedger(ledger);
     document.getElementById("lnk").textContent = link;
     document.getElementById("out").classList.add("show");
     document.getElementById("cp").onclick = function () {
       if (navigator.clipboard) navigator.clipboard.writeText(link);
       document.getElementById("cp").textContent = "已复制";
     };
+    render();
+    window.scrollTo(0, document.body.scrollHeight);
   };
 
-  document.getElementById("mkb").onclick = function () {
-    var m = getMin();
-    var cnt = Math.max(1, Math.min(300, Number(document.getElementById("cnt").value) || 10));
-    var acc = (document.getElementById("acc").value || "").trim();
-    var pwd = (document.getElementById("pwd").value || "").trim();
-    var base = Date.now();
-    var lines = [];
-    for (var i = 0; i < cnt; i++) {
-      var link = mkLink(m, base + i);
-      var parts = [];
-      if (acc) parts.push(acc);
-      if (pwd) parts.push(pwd);
-      parts.push(link);
-      lines.push(parts.join(" | "));
+  document.getElementById("list").onclick = function (e) {
+    var t = e.target;
+    if (t.getAttribute("data-copy") !== null) {
+      var i = Number(t.getAttribute("data-copy"));
+      var r = readLedger()[i];
+      if (r && navigator.clipboard) navigator.clipboard.writeText(r.link || mkLink(r.m, r.n));
+      t.textContent = "已复制";
     }
-    document.getElementById("lnkb").textContent = lines.join("\n");
-    document.getElementById("outb").classList.add("show");
-    document.getElementById("cpb").onclick = function () {
-      if (navigator.clipboard) navigator.clipboard.writeText(lines.join("\n"));
-      document.getElementById("cpb").textContent = "已复制 " + cnt + " 条";
-    };
+    if (t.getAttribute("data-renew") !== null) {
+      var j = Number(t.getAttribute("data-renew"));
+      var o = readLedger()[j];
+      if (!o) return;
+      var nn = Date.now();
+      ledger = readLedger();
+      ledger.push({ t: nn, m: o.m, n: nn, label: (o.label || "第 " + (j+1) + " 单") + " 续", link: mkLink(o.m, nn) });
+      saveLedger(ledger);
+      document.getElementById("lnk").textContent = mkLink(o.m, nn);
+      document.getElementById("out").classList.add("show");
+      render();
+    }
   };
 
   document.getElementById("clr").onclick = function () {
-    try { localStorage.removeItem(KEY); } catch (e) {}
-    alert("已清除。现在这台手机可以当买家测了。");
+    if (!confirm("只清掉这个台账列表，买家手里的链接照旧计时。确定？")) return;
+    saveLedger([]);
+    render();
   };
+
+  render();
+  setInterval(render, 1000);
 } else {
   /* ---------- 买家计时页 ---------- */
   var m = Math.max(1, Math.min(43200, Number(q.get("m")) || 180));
   var n = q.get("n") || "0";
   var rec = read();
 
-  /* 换了新链接（n 不同）才重新开租；同一条链接刷新接着走 */
   if (!rec || rec.n !== n) {
     rec = { start: Date.now(), minutes: m, n: n };
     save(rec);
@@ -175,9 +225,7 @@ if (!q.get("m")) {
   var end = rec.start + total;
 
   card.innerHTML =
-    '<div class="brand"><span class="logo">⏱</span><span><b>云游戏租号</b><i>本次时长 ' +
-      (rec.minutes >= 60 ? (Math.round(rec.minutes/6)/10) + ' 小时' : rec.minutes + ' 分钟') +
-      '</i></span></div>' +
+    '<div class="brand"><span class="logo">⏱</span><span><b>云游戏租号</b><i>本次时长 ' + dur(rec.minutes) + '</i></span></div>' +
     '<div class="clock" id="t">--:--:--</div>' +
     '<div class="unit" id="u">剩 余 时 间</div>' +
     '<div class="bar"><i id="bar" style="width:100%"></i></div>' +
