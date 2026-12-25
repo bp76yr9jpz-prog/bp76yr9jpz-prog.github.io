@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>云游戏租号 · 计时</title>
+<style>
+:root{--cream:#FBF7EF;--ink:#2E2A24;--muted:#8A8175;--clay:#E45A32;--olive:#3F5E34;--butter:#F8C946;--line:#EFE6D7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--cream);color:var(--ink);
+line-height:1.6;padding:24px 0;
+font-family:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.card{width:calc(100% - 48px);max-width:350px;background:#fff;border-radius:26px;padding:30px 26px 26px;
+box-shadow:0 1px 0 rgba(237,228,213,.9),0 26px 60px -40px rgba(72,52,32,.55);text-align:center}
+.brand{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:22px}
+.logo{width:30px;height:30px;border-radius:10px;background:var(--butter);display:grid;place-items:center;font-size:15px}
+.brand b{font-size:14px;letter-spacing:.3px}
+.brand i{display:block;font-style:normal;font-size:11px;color:var(--muted);line-height:1.3}
+.clock{font-size:40px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums;
+font-feature-settings:"tnum";line-height:1.15;margin:6px 0 2px}
+.clock.warn{color:var(--clay)}
+.clock.over{color:var(--olive);font-size:30px}
+.unit{font-size:11.5px;color:#A79C8B;letter-spacing:2px;margin-bottom:20px}
+.bar{height:6px;border-radius:99px;background:#F3ECDD;overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--butter);transition:width .4s linear}
+.bar i.warn{background:var(--clay)}
+.bar i.over{background:var(--olive)}
+.meta{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:22px}
+.note{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+.note b{color:var(--ink);font-weight:600}
+.field{margin-bottom:14px;text-align:left}
+.field span{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{flex:1;min-width:64px;padding:9px 0;border-radius:12px;border:1px solid var(--line);background:#FDFBF6;
+font-size:12.5px;color:var(--ink);cursor:pointer;text-align:center;font-family:inherit}
+.chip.on{background:var(--butter);border-color:var(--butter);font-weight:600}
+input{width:100%;padding:11px 13px;border-radius:14px;border:1px solid var(--line);background:#FDFBF6;
+font-size:14px;color:var(--ink);outline:none;font-family:inherit}
+.btn{width:100%;background:var(--clay);color:#fff;border:0;border-radius:999px;padding:13px;font-size:14.5px;
+font-weight:600;cursor:pointer;font-family:inherit}
+.btn:active{transform:translateY(1px)}
+.btn.olive{background:var(--olive);margin-top:12px}
+.out{margin-top:16px;display:none;text-align:left}
+.out.show{display:block}
+.out .link{background:#FBF7EF;border-radius:14px;padding:12px 14px;font-size:12.5px;color:var(--olive);
+word-break:break-all;line-height:1.5;max-height:120px;overflow:auto}
+.out .tip{font-size:12px;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="card" id="card"></div>
+
+<script>
+var KEY = "rent-timer-2601";
+
+var card = document.getElementById("card");
+var q = new URLSearchParams(location.search);
+
+function pad(n){ return n<10 ? "0"+n : ""+n; }
+function hms(ms){
+  if (ms < 0) ms = 0;
+  var s = Math.floor(ms/1000), h = Math.floor(s/3600), m = Math.floor((s%3600)/60), ss = s%60;
+  return pad(h)+":"+pad(m)+":"+pad(ss);
+}
+function hm(ts){
+  var d = new Date(ts);
+  return pad(d.getHours())+":"+pad(d.getMinutes());
+}
+function read(){
+  try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; }
+}
+function save(o){
+  try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+}
+
+/* ---------- 生成器：?set=1 ---------- */
+if (q.get("set") === "1") {
+  card.style.textAlign = "left";
+  card.innerHTML =
+    '<div class="brand"><span class="logo">⏱</span><span><b>生成租号计时链接</b><i>选好时长，把生成的链接发给买家</i></span></div>' +
+    '<div class="field"><span>时长</span><div class="chips" id="chips">' +
+      '<button class="chip" data-m="60">1 小时</button>' +
+      '<button class="chip on" data-m="180">3 小时</button>' +
+      '<button class="chip" data-m="480">8 小时</button>' +
+      '<button class="chip" data-m="1440">24 小时</button>' +
+    '</div></div>' +
+    '<div class="field"><span>或者自己填分钟数</span><input id="min" type="number" min="1" value="180"></div>' +
+    '<button class="btn" id="mk">生成链接</button>' +
+    '<div class="out" id="out"><div class="link" id="lnk"></div>' +
+    '<div class="tip">买家第一次打开就开始计时，刷新、关掉再打开都会接着走，不会重置。</div>' +
+    '<button class="btn olive" id="cp">复制这条链接</button></div>';
+
+  var chips = document.getElementById("chips");
+  var min = document.getElementById("min");
+  Array.prototype.forEach.call(chips.children, function (c) {
+    c.onclick = function () {
+      Array.prototype.forEach.call(chips.children, function (x) { x.classList.remove("on"); });
+      c.classList.add("on");
+      min.value = c.getAttribute("data-m");
+    };
+  });
+  min.oninput = function () {
+    Array.prototype.forEach.call(chips.children, function (x) {
+      x.classList.toggle("on", x.getAttribute("data-m") === min.value);
+    });
+  };
+
+  document.getElementById("mk").onclick = function () {
+    var m = Math.max(1, Math.min(43200, Number(min.value) || 180));
+    var link = location.origin + location.pathname + "?m=" + m;
+    document.getElementById("lnk").textContent = link;
+    document.getElementById("out").classList.add("show");
+    document.getElementById("cp").onclick = function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(link);
+      document.getElementById("cp").textContent = "已复制";
+    };
+  };
+} else {
+  /* ---------- 计时页 ---------- */
+  var m = Math.max(1, Math.min(43200, Number(q.get("m")) || 180));
+  var rec = read();
+
+  if (!rec) {
+    rec = { start: Date.now(), minutes: m };
+    save(rec);
+  }
+
+  var total = rec.minutes * 60000;
+  var end = rec.start + total;
+
+  card.innerHTML =
+    '<div class="brand"><span class="logo">⏱</span><span><b>云游戏租号</b><i>本次时长 ' +
+      (rec.minutes >= 60 ? (Math.round(rec.minutes/6)/10) + ' 小时' : rec.minutes + ' 分钟') +
+      '</i></span></div>' +
+    '<div class="clock" id="t">--:--:--</div>' +
+    '<div class="unit" id="u">剩 余 时 间</div>' +
+    '<div class="bar"><i id="bar" style="width:100%"></i></div>' +
+    '<div class="meta"><span>开始 ' + hm(rec.start) + '</span><span id="fin"></span></div>' +
+    '<div class="note" id="note"></div>';
+
+  var t = document.getElementById("t");
+  var u = document.getElementById("u");
+  var bar = document.getElementById("bar");
+  var fin = document.getElementById("fin");
+  var note = document.getElementById("note");
+  fin.textContent = "到期 " + hm(end);
+
+  var over = false;
+  function tick() {
+    var left = end - Date.now();
+    if (left <= 0) {
+      if (!over) {
+        over = true;
+        t.className = "clock over";
+        t.textContent = "时间到";
+        u.textContent = "本 次 租 期 已 结 束";
+        bar.className = "over";
+        bar.style.width = "100%";
+        note.innerHTML = '<b>租期已用完。</b>需要继续玩，联系发链接的人续租，会给你一条新的链接。';
+      }
+      return;
+    }
+    var mm = left / total;
+    t.className = "clock" + (mm < 0.1 ? ' warn' : '');
+    t.textContent = hms(left);
+    u.textContent = "剩 余 时 间";
+    bar.className = mm < 0.1 ? 'warn' : '';
+    bar.style.width = (mm * 100).toFixed(1) + "%";
+    note.innerHTML = '账号由卖家单独发给你。<b>倒计时结束后不能再用</b>，刷新或重新打开都会接着走。';
+  }
+
+  tick();
+  setInterval(tick, 1000);
+}
+</script>
+</body>
+</html>
