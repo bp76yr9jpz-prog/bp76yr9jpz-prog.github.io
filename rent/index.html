@@ -89,7 +89,7 @@ if (q.get("set") === "1") {
     '<div class="field"><span>或者自己填分钟数</span><input id="min" type="number" min="1" value="180"></div>' +
     '<button class="btn" id="mk">生成链接</button>' +
     '<div class="out" id="out"><div class="link" id="lnk"></div>' +
-    '<div class="tip">买家第一次打开就开始计时，刷新、关掉再打开都会接着走，不会重置。</div>' +
+    '<div class="tip">买家第一次打开就开始计时，刷新、关掉再打开都会接着走；续租就再生成一条新的发给对方。</div>' +
     '<button class="btn olive" id="cp">复制这条链接</button></div>';
 
   var chips = document.getElementById("chips");
@@ -109,7 +109,7 @@ if (q.get("set") === "1") {
 
   document.getElementById("mk").onclick = function () {
     var m = Math.max(1, Math.min(43200, Number(min.value) || 180));
-    var link = location.origin + location.pathname + "?m=" + m;
+    var link = location.origin + location.pathname + "?m=" + m + "&n=" + Date.now();
     document.getElementById("lnk").textContent = link;
     document.getElementById("out").classList.add("show");
     document.getElementById("cp").onclick = function () {
@@ -120,10 +120,12 @@ if (q.get("set") === "1") {
 } else {
   /* ---------- 计时页 ---------- */
   var m = Math.max(1, Math.min(43200, Number(q.get("m")) || 180));
+  var n = q.get("n") || "0";
   var rec = read();
 
-  if (!rec) {
-    rec = { start: Date.now(), minutes: m };
+  /* 换了一条新链接（n 不同）才算重新开租，同一链接刷新接着走 */
+  if (!rec || rec.n !== n) {
+    rec = { start: Date.now(), minutes: m, n: n };
     save(rec);
   }
 
