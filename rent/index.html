@@ -75,11 +75,11 @@ function save(o){
   try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
 }
 
-/* ---------- 生成器：?set=1 ---------- */
-if (q.get("set") === "1") {
+/* ---------- 卖家后台：不带 m 参数 ---------- */
+if (!q.get("m")) {
   card.style.textAlign = "left";
   card.innerHTML =
-    '<div class="brand"><span class="logo">⏱</span><span><b>生成租号计时链接</b><i>选好时长，把生成的链接发给买家</i></span></div>' +
+    '<div class="brand"><span class="logo">⏱</span><span><b>卖家后台 · 生成计时链接</b><i>选好时长，把生成的链接发给买家</i></span></div>' +
     '<div class="field"><span>时长</span><div class="chips" id="chips">' +
       '<button class="chip" data-m="60">1 小时</button>' +
       '<button class="chip on" data-m="180">3 小时</button>' +
@@ -89,8 +89,10 @@ if (q.get("set") === "1") {
     '<div class="field"><span>或者自己填分钟数</span><input id="min" type="number" min="1" value="180"></div>' +
     '<button class="btn" id="mk">生成链接</button>' +
     '<div class="out" id="out"><div class="link" id="lnk"></div>' +
-    '<div class="tip">买家第一次打开就开始计时，刷新、关掉再打开都会接着走；续租就再生成一条新的发给对方。</div>' +
-    '<button class="btn olive" id="cp">复制这条链接</button></div>';
+    '<div class="tip">买家一打开就开始计时，刷新、关掉再打开都会接着走；续租就再生成一条新的发给他。</div>' +
+    '<button class="btn olive" id="cp">复制这条链接</button></div>' +
+    '<button class="btn" id="clr" style="background:#8A8175;margin-top:20px">清除我这台手机的测试记录</button>' +
+    '<div class="tip" style="text-align:center">拿这台手机测买家页之前点一下，省得上一条记录干扰判断。</div>';
 
   var chips = document.getElementById("chips");
   var min = document.getElementById("min");
@@ -117,13 +119,18 @@ if (q.get("set") === "1") {
       document.getElementById("cp").textContent = "已复制";
     };
   };
+
+  document.getElementById("clr").onclick = function () {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    alert("已清除。现在这台手机可以当买家测了。");
+  };
 } else {
-  /* ---------- 计时页 ---------- */
+  /* ---------- 买家计时页 ---------- */
   var m = Math.max(1, Math.min(43200, Number(q.get("m")) || 180));
   var n = q.get("n") || "0";
   var rec = read();
 
-  /* 换了一条新链接（n 不同）才算重新开租，同一链接刷新接着走 */
+  /* 换了新链接（n 不同）才重新开租；同一条链接刷新接着走 */
   if (!rec || rec.n !== n) {
     rec = { start: Date.now(), minutes: m, n: n };
     save(rec);
