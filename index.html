@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>滴滴出行券</title>
+<style>
+:root{--cream:#FBF7EF;--ink:#2E2A24;--muted:#8A8175;--clay:#E45A32;--olive:#3F5E34;--butter:#F8C946}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--cream);color:var(--ink);line-height:1.6;
+font-family:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.card{width:calc(100% - 48px);max-width:350px;background:#fff;border-radius:26px;padding:34px 26px 30px;
+box-shadow:0 1px 0 rgba(237,228,213,.9),0 26px 60px -40px rgba(72,52,32,.55)}
+.card.center{text-align:center}
+.icon{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;margin:0 auto 20px;font-size:26px}
+.icon.go{background:#FDF0CC}
+.icon.done{background:var(--olive);color:#fff}
+.icon.stop{background:#EFEAE1}
+h1{margin:0 0 10px;font-size:20px;letter-spacing:.3px}
+p{margin:0 0 14px;font-size:13.5px;color:var(--muted)}
+.bar{height:5px;border-radius:99px;background:#F3ECDD;margin:22px 0 16px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--butter);animation:run .9s linear forwards}
+@keyframes run{to{width:100%}}
+.when{margin-top:6px;font-size:12px;color:#A79C8B}
+.when.tap{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.field{margin-bottom:14px}
+.field span{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+input{width:100%;padding:11px 13px;border-radius:14px;border:1px solid #EFE6D7;background:#FDFBF6;font-size:14px;
+color:var(--ink);outline:none;font-family:inherit}
+.btn{width:100%;background:var(--clay);color:#fff;border:0;border-radius:999px;padding:13px;font-size:14.5px;
+font-weight:600;cursor:pointer;font-family:inherit}
+.btn:active{transform:translateY(1px)}
+.out{margin-top:16px;display:none}
+.out.show{display:block}
+.out .link{background:#FBF7EF;border-radius:14px;padding:12px 14px;font-size:12.5px;color:var(--olive);
+word-break:break-all;line-height:1.5;max-height:110px;overflow:auto;text-align:left}
+.out .tip{font-size:12px;color:var(--muted);margin-top:10px;text-align:left}
+</style>
+</head>
+<body>
+<div class="card center" id="card"></div>
+
+<script>
+/* ===== 只改这一行：换成新的活动链接 ===== */
+var DEST = "https://prod.didi.cn/integrated-marketing/?xak=integrated-marketing-JdvTIYED-d-H&dchn=0nYgJn7&prod_key=integrated-marketing&xoid=2fa56149-2cf1-4ad4-bf1e-6e24f0a6e7c6&x_act_key=integrated-marketing-JdvTIYED-d-H&xenv=wxmp&hideNavigation=1&fusion_enable_off_mode=2&xpsid=ed707ba7c31d42ff8451759d2c17c080&xpsid_root=ed707ba7c31d42ff8451759d2c17c080&xpsid_from=&xspm_from=none.none.none.none&f_xpsid=ed707ba7c31d42ff8451759d2c17c080&root_xpsid=ed707ba7c31d42ff8451759d2c17c080";
+var KEY = "didi-time-2026a";
+/* ========================================= */
+
+var card = document.getElementById("card");
+var q = new URLSearchParams(location.search);
+
+function pad(n){ return n<10 ? "0"+n : ""+n; }
+function clock(ms){
+  var d = new Date(ms);
+  return pad(d.getHours())+":"+pad(d.getMinutes());
+}
+
+/* ---------- 生成器：?gen=1 ---------- */
+if (q.get("gen") === "1") {
+  card.className = "card";
+  card.innerHTML =
+    '<div class="field"><span>这一波开放多久（分钟）</span>' +
+    '<input id="min" type="number" min="1" max="240" value="5"></div>' +
+    '<button class="btn" id="mk">生成限时链接</button>' +
+    '<div class="out" id="out"><div class="link" id="lnk"></div>' +
+    '<div class="tip">复制发出去。到点自动失效，对方第二次打开也会失效。</div>' +
+    '<button class="btn" style="margin-top:12px;background:#3F5E34" id="cp">复制这条链接</button></div>';
+  var mk = document.getElementById("mk");
+  mk.onclick = function () {
+    var min = Math.max(1, Math.min(240, Number(document.getElementById("min").value) || 5));
+    var link = location.origin + location.pathname + "?t=" + (Date.now() + min * 60000);
+    document.getElementById("lnk").textContent = link;
+    document.getElementById("out").classList.add("show");
+    document.getElementById("cp").onclick = function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(link);
+      var b = document.getElementById("cp");
+      b.textContent = "已复制";
+    };
+  };
+} else {
+  /* ---------- 领取页 ---------- */
+  var now = Date.now();
+  var deadline = Number(q.get("t") || 0);
+  var used = 0;
+  try { used = Number(localStorage.getItem(KEY)) || 0; } catch (e) {}
+
+  if (deadline && now > deadline) {
+    card.innerHTML =
+      '<div class="icon stop">⏳</div><h1>这一波已经结束了</h1>' +
+      '<p>链接到点自动失效，别人再打开也是这个页面。想领，找发链接的人再要一条。</p>';
+  } else if (used) {
+    card.innerHTML =
+      '<div class="icon done">✓</div><h1>这张券已经领过了</h1>' +
+      '<p>这台手机已经打开过一次，再开也不会重复发放。</p>' +
+      '<div class="when">上次打开 ' + clock(used) + '</div>';
+  } else {
+    try { localStorage.setItem(KEY, String(now)); } catch (e) {}
+    card.innerHTML =
+      '<div class="icon go">🎫</div><h1>滴滴出行券</h1>' +
+      '<p>正在为你打开领取页面，请稍等</p>' +
+      '<div class="bar"><i></i></div>' +
+      '<div class="when tap">没反应？点这里重试</div>' +
+      (deadline ? '<div class="when">这条链接开放到 ' + clock(deadline) + '</div>' : '');
+    card.querySelector(".when.tap").onclick = function () { location.replace(DEST); };
+    setTimeout(function () { location.replace(DEST); }, 900);
+  }
+}
+</script>
+</body>
+</html>
