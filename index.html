@@ -9,7 +9,7 @@
 <style>
 :root{--cream:#FBF7EF;--ink:#2E2A24;--muted:#8A8175;--clay:#E45A32;--olive:#3F5E34;--butter:#F8C946}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--cream);color:var(--ink);line-height:1.6;
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--cream);color:var(--ink);line-height:1.6;padding:24px 0;
 font-family:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
 .card{width:calc(100% - 48px);max-width:350px;background:#fff;border-radius:26px;padding:34px 26px 30px;
 box-shadow:0 1px 0 rgba(237,228,213,.9),0 26px 60px -40px rgba(72,52,32,.55);text-align:center}
@@ -23,43 +23,95 @@ p{margin:0 0 14px;font-size:13.5px;color:var(--muted)}
 @keyframes run{to{width:100%}}
 .when{margin-top:6px;font-size:12px;color:#A79C8B}
 .when.tap{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.field{margin-bottom:14px;text-align:left}
+.field span{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+textarea{width:100%;min-height:76px;padding:11px 13px;border-radius:14px;border:1px solid #EFE6D7;background:#FDFBF6;
+font-size:13px;color:var(--ink);outline:none;font-family:inherit;resize:vertical;line-height:1.5}
+.btn{width:100%;background:var(--clay);color:#fff;border:0;border-radius:999px;padding:13px;font-size:14.5px;
+font-weight:600;cursor:pointer;font-family:inherit}
+.btn:active{transform:translateY(1px)}
+.btn.olive{background:var(--olive);margin-top:12px}
+.out{margin-top:16px;display:none;text-align:left}
+.out.show{display:block}
+.out .link{background:#FBF7EF;border-radius:14px;padding:12px 14px;font-size:12.5px;color:var(--olive);
+word-break:break-all;line-height:1.5;max-height:140px;overflow:auto}
+.out .tip{font-size:12px;color:var(--muted);margin-top:10px}
 </style>
 </head>
 <body>
 <div class="card" id="card"></div>
 
 <script>
-/* ===== 只改这一行：换成新的活动链接 ===== */
-var DEST = "https://prod.didi.cn/integrated-marketing/?xak=integrated-marketing-JdvTIYED-d-H&dchn=0nYgJn7&prod_key=integrated-marketing&xoid=2fa56149-2cf1-4ad4-bf1e-6e24f0a6e7c6&x_act_key=integrated-marketing-JdvTIYED-d-H&xenv=wxmp&hideNavigation=1&fusion_enable_off_mode=2&xpsid=ed707ba7c31d42ff8451759d2c17c080&xpsid_root=ed707ba7c31d42ff8451759d2c17c080&xpsid_from=&xspm_from=none.none.none.none&f_xpsid=ed707ba7c31d42ff8451759d2c17c080&root_xpsid=ed707ba7c31d42ff8451759d2c17c080";
+/* ===== 默认活动链接（没带 u 参数时用这条） ===== */
+var DEFAULT_DEST = "https://prod.didi.cn/integrated-marketing/?xak=integrated-marketing-JdvTIYED-d-H&dchn=0nYgJn7&prod_key=integrated-marketing&xoid=2fa56149-2cf1-4ad4-bf1e-6e24f0a6e7c6&x_act_key=integrated-marketing-JdvTIYED-d-H&xenv=wxmp&hideNavigation=1&fusion_enable_off_mode=2&xpsid=ed707ba7c31d42ff8451759d2c17c080&xpsid_root=ed707ba7c31d42ff8451759d2c17c080&xpsid_from=&xspm_from=none.none.none.none&f_xpsid=ed707ba7c31d42ff8451759d2c17c080&root_xpsid=ed707ba7c31d42ff8451759d2c17c080";
 var KEY = "didi-coupon-2601";
-/* ========================================= */
+/* ============================================= */
 
 var card = document.getElementById("card");
+var q = new URLSearchParams(location.search);
 
 function pad(n){ return n<10 ? "0"+n : ""+n; }
-function clock(ms){
-  var d = new Date(ms);
-  return pad(d.getHours())+":"+pad(d.getMinutes());
+function clock(ms){ var d = new Date(ms); return pad(d.getHours())+":"+pad(d.getMinutes()); }
+function safeDecode(s){ try { return decodeURIComponent(s); } catch (e) { return ""; } }
+
+/* 活动链接：优先用 ?u= 带的，没有就用默认 */
+var dest = DEFAULT_DEST;
+var u = q.get("u");
+if (u) {
+  var d = safeDecode(u);
+  if (/^https?:\/\//i.test(d)) dest = d;
 }
 
-var now = Date.now();
-var used = 0;
-try { used = Number(localStorage.getItem(KEY)) || 0; } catch (e) {}
+/* ---------- 换链接工具：?set=1 ---------- */
+if (q.get("set") === "1") {
+  card.style.textAlign = "left";
+  card.innerHTML =
+    '<h1 style="text-align:center;margin-bottom:6px">更换活动链接</h1>' +
+    '<p style="text-align:center">粘贴新的活动链接（越短越好，短链也行），生成一条新的分享链接。</p>' +
+    '<div class="field"><span>新的活动链接</span>' +
+    '<textarea id="src" placeholder="https://..."></textarea></div>' +
+    '<button class="btn" id="mk">生成分享链接</button>' +
+    '<div class="out" id="out"><div class="link" id="lnk"></div>' +
+    '<div class="tip" id="tip"></div>' +
+    '<button class="btn olive" id="cp">复制这条链接</button></div>' +
+    '<p style="margin-top:18px;text-align:center;font-size:12px">当前默认链接：' +
+    '<span style="color:#3F5E34;word-break:break-all">' + dest + '</span></p>';
 
-if (used) {
-  card.innerHTML =
-    '<div class="icon done">✓</div><h1>这张券已经领过了</h1>' +
-    '<p>这台手机已经打开领过一次，不会重复发放。券在滴滴 App 里，我的 - 优惠券 可以查看。</p>' +
-    '<div class="when">领取时间 ' + clock(used) + '</div>';
+  document.getElementById("mk").onclick = function () {
+    var v = document.getElementById("src").value.trim();
+    if (!/^https?:\/\//i.test(v)) { alert("请粘贴以 http 或 https 开头的完整链接"); return; }
+    var link = location.origin + location.pathname + "?u=" + encodeURIComponent(v);
+    document.getElementById("lnk").textContent = link;
+    document.getElementById("tip").textContent =
+      "这条链接里的活动地址已经换成你填的那条。链接长度 " + link.length +
+      " 个字符，太长了不好发的话，下次可以粘一条短链进来。";
+    document.getElementById("out").classList.add("show");
+    document.getElementById("cp").onclick = function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(link);
+      document.getElementById("cp").textContent = "已复制";
+    };
+  };
 } else {
-  try { localStorage.setItem(KEY, String(now)); } catch (e) {}
-  card.innerHTML =
-    '<div class="icon go">🎫</div><h1>滴滴出行券</h1>' +
-    '<p>正在为你打开领取页面，请稍等</p>' +
-    '<div class="bar"><i></i></div>' +
-    '<div class="when tap">没反应？点这里重试</div>';
-  card.querySelector(".when.tap").onclick = function () { location.replace(DEST); };
-  setTimeout(function () { location.replace(DEST); }, 900);
+  /* ---------- 领取页 ---------- */
+  var now = Date.now();
+  var used = 0;
+  try { used = Number(localStorage.getItem(KEY)) || 0; } catch (e) {}
+
+  if (used) {
+    card.innerHTML =
+      '<div class="icon done">✓</div><h1>这张券已经领过了</h1>' +
+      '<p>这台手机已经打开领过一次，不会重复发放。券在滴滴 App 里，我的 - 优惠券 可以查看。</p>' +
+      '<div class="when">领取时间 ' + clock(used) + '</div>';
+  } else {
+    try { localStorage.setItem(KEY, String(now)); } catch (e) {}
+    card.innerHTML =
+      '<div class="icon go">🎫</div><h1>滴滴出行券</h1>' +
+      '<p>正在为你打开领取页面，请稍等</p>' +
+      '<div class="bar"><i></i></div>' +
+      '<div class="when tap">没反应？点这里重试</div>';
+    card.querySelector(".when.tap").onclick = function () { location.replace(dest); };
+    setTimeout(function () { location.replace(dest); }, 900);
+  }
 }
 </script>
 </body>
