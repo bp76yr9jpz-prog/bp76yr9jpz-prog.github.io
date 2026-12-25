@@ -74,12 +74,15 @@ function read(){
 function save(o){
   try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
 }
+function mkLink(m, n){
+  return location.origin + location.pathname + "?m=" + m + "&n=" + n;
+}
 
 /* ---------- 卖家后台：不带 m 参数 ---------- */
 if (!q.get("m")) {
   card.style.textAlign = "left";
   card.innerHTML =
-    '<div class="brand"><span class="logo">⏱</span><span><b>卖家后台 · 生成计时链接</b><i>选好时长，把生成的链接发给买家</i></span></div>' +
+    '<div class="brand"><span class="logo">⏱</span><span><b>卖家后台 · 开租链接</b><i>生成后贴到闲鱼自动发货的卡密库</i></span></div>' +
     '<div class="field"><span>时长</span><div class="chips" id="chips">' +
       '<button class="chip" data-m="60">1 小时</button>' +
       '<button class="chip on" data-m="180">3 小时</button>' +
@@ -87,17 +90,18 @@ if (!q.get("m")) {
       '<button class="chip" data-m="1440">24 小时</button>' +
     '</div></div>' +
     '<div class="field"><span>或者自己填分钟数</span><input id="min" type="number" min="1" value="180"></div>' +
-    '<button class="btn" id="mk">生成链接</button>' +
-    '<div class="out" id="out"><div class="link" id="lnk"></div>' +
-    '<div class="tip">买家一打开就开始计时，刷新、关掉再打开都会接着走；续租就再生成一条新的发给他。</div>' +
-    '<button class="btn olive" id="cp">复制这条链接</button></div>' +
-    '<div class="field" style="margin-top:22px"><span>批量生成（粘到闲鱼自动发货的卡密里，一条一行）</span>' +
-    '<input id="cnt" type="number" min="1" max="300" value="10"></div>' +
-    '<button class="btn" id="mkb" style="background:#3F5E34">批量生成</button>' +
+    '<div class="field"><span>生成条数（最多 300）</span><input id="cnt" type="number" min="1" max="300" value="10"></div>' +
+    '<div class="field"><span>发货内容前缀（选填，每行会拼在最前面）</span>' +
+      '<input id="acc" placeholder="账号，例：start_abc  或留空">' +
+      '<input id="pwd" placeholder="密码，留空就只发链接" style="margin-top:8px"></div>' +
+    '<button class="btn" id="mkb">批量生成发货内容</button>' +
     '<div class="out" id="outb"><div class="link" id="lnkb"></div>' +
+    '<div class="tip">一行一条，直接整段粘到鱼小二的「卡密库存」里。卖一单扣一条。</div>' +
     '<button class="btn olive" id="cpb">复制全部</button></div>' +
-    '<button class="btn" id="clr" style="background:#8A8175;margin-top:20px">清除我这台手机的测试记录</button>' +
-    '<div class="tip" style="text-align:center">拿这台手机测买家页之前点一下，省得上一条记录干扰判断。</div>';
+    '<button class="btn" id="mk" style="background:#3F5E34;margin-top:20px">只生成一条链接（自己测用）</button>' +
+    '<div class="out" id="out"><div class="link" id="lnk"></div>' +
+    '<button class="btn olive" id="cp">复制这条链接</button></div>' +
+    '<button class="btn" id="clr" style="background:#8A8175;margin-top:20px">清除我这台手机的测试记录</button>';
 
   var chips = document.getElementById("chips");
   var min = document.getElementById("min");
@@ -114,9 +118,12 @@ if (!q.get("m")) {
     });
   };
 
+  function getMin(){
+    return Math.max(1, Math.min(43200, Number(min.value) || 180));
+  }
+
   document.getElementById("mk").onclick = function () {
-    var m = Math.max(1, Math.min(43200, Number(min.value) || 180));
-    var link = location.origin + location.pathname + "?m=" + m + "&n=" + Date.now();
+    var link = mkLink(getMin(), Date.now());
     document.getElementById("lnk").textContent = link;
     document.getElementById("out").classList.add("show");
     document.getElementById("cp").onclick = function () {
@@ -126,18 +133,25 @@ if (!q.get("m")) {
   };
 
   document.getElementById("mkb").onclick = function () {
-    var m = Math.max(1, Math.min(43200, Number(min.value) || 180));
+    var m = getMin();
     var cnt = Math.max(1, Math.min(300, Number(document.getElementById("cnt").value) || 10));
+    var acc = (document.getElementById("acc").value || "").trim();
+    var pwd = (document.getElementById("pwd").value || "").trim();
     var base = Date.now();
     var lines = [];
     for (var i = 0; i < cnt; i++) {
-      lines.push(location.origin + location.pathname + "?m=" + m + "&n=" + (base + i));
+      var link = mkLink(m, base + i);
+      var parts = [];
+      if (acc) parts.push(acc);
+      if (pwd) parts.push(pwd);
+      parts.push(link);
+      lines.push(parts.join(" | "));
     }
     document.getElementById("lnkb").textContent = lines.join("\n");
     document.getElementById("outb").classList.add("show");
     document.getElementById("cpb").onclick = function () {
       if (navigator.clipboard) navigator.clipboard.writeText(lines.join("\n"));
-      document.getElementById("cpb").textContent = "已复制";
+      document.getElementById("cpb").textContent = "已复制 " + cnt + " 条";
     };
   };
 
@@ -198,7 +212,7 @@ if (!q.get("m")) {
     u.textContent = "剩 余 时 间";
     bar.className = mm < 0.1 ? 'warn' : '';
     bar.style.width = (mm * 100).toFixed(1) + "%";
-    note.innerHTML = '账号由卖家单独发给你。<b>倒计时结束后不能再用</b>，刷新或重新打开都会接着走。';
+    note.innerHTML = '账号密码在闲鱼聊天里。<b>倒计时结束后不能再用</b>，刷新或重新打开都会接着走。';
   }
 
   tick();
