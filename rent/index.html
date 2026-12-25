@@ -91,6 +91,11 @@ if (!q.get("m")) {
     '<div class="out" id="out"><div class="link" id="lnk"></div>' +
     '<div class="tip">买家一打开就开始计时，刷新、关掉再打开都会接着走；续租就再生成一条新的发给他。</div>' +
     '<button class="btn olive" id="cp">复制这条链接</button></div>' +
+    '<div class="field" style="margin-top:22px"><span>批量生成（粘到闲鱼自动发货的卡密里，一条一行）</span>' +
+    '<input id="cnt" type="number" min="1" max="300" value="10"></div>' +
+    '<button class="btn" id="mkb" style="background:#3F5E34">批量生成</button>' +
+    '<div class="out" id="outb"><div class="link" id="lnkb"></div>' +
+    '<button class="btn olive" id="cpb">复制全部</button></div>' +
     '<button class="btn" id="clr" style="background:#8A8175;margin-top:20px">清除我这台手机的测试记录</button>' +
     '<div class="tip" style="text-align:center">拿这台手机测买家页之前点一下，省得上一条记录干扰判断。</div>';
 
@@ -117,6 +122,22 @@ if (!q.get("m")) {
     document.getElementById("cp").onclick = function () {
       if (navigator.clipboard) navigator.clipboard.writeText(link);
       document.getElementById("cp").textContent = "已复制";
+    };
+  };
+
+  document.getElementById("mkb").onclick = function () {
+    var m = Math.max(1, Math.min(43200, Number(min.value) || 180));
+    var cnt = Math.max(1, Math.min(300, Number(document.getElementById("cnt").value) || 10));
+    var base = Date.now();
+    var lines = [];
+    for (var i = 0; i < cnt; i++) {
+      lines.push(location.origin + location.pathname + "?m=" + m + "&n=" + (base + i));
+    }
+    document.getElementById("lnkb").textContent = lines.join("\n");
+    document.getElementById("outb").classList.add("show");
+    document.getElementById("cpb").onclick = function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(lines.join("\n"));
+      document.getElementById("cpb").textContent = "已复制";
     };
   };
 
