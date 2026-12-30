@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>租号计时</title>
+<style>
+:root{
+  --cream:#FBF7EF; --card:#FFFFFF; --ink:#2E2A24; --muted:#8A8175;
+  --line:#F0E7D8; --field:#FDFBF6; --clay:#E45A32; --olive:#3F5E34;
+  --butter:#F8C946; --amber:#D98A1F; --soft-red:#B9503A;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--cream); color:var(--ink); min-height:100vh;
+  font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  padding:22px 14px 60px;
+}
+.app{max-width:520px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:11px;margin:4px 2px 16px}
+.logo{width:38px;height:38px;border-radius:13px;background:var(--butter);display:grid;place-items:center;font-size:19px;flex:0 0 auto}
+.brand b{font-size:17px;letter-spacing:.2px;display:block;line-height:1.25}
+.brand i{font-style:normal;font-size:12px;color:var(--muted)}
+.statline{margin-left:auto;font-size:12px;color:var(--muted);text-align:right;line-height:1.5}
+.statline b{color:var(--olive);font-size:14px;font-variant-numeric:tabular-nums}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:22px;
+  padding:19px 18px;margin-bottom:14px;
+  box-shadow:0 20px 44px -34px rgba(94,70,40,.45);
+}
+.card h2{margin:0 0 14px;font-size:15.5px;font-weight:700}
+label.f{display:block;font-size:12.5px;color:var(--muted);margin:12px 0 6px}
+label.f:first-of-type{margin-top:0}
+input{
+  width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);
+  background:var(--field);font-size:14.5px;color:var(--ink);outline:none;font-family:inherit;
+}
+input:focus{border-color:var(--clay);background:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  border:1px solid var(--line);background:var(--field);color:var(--ink);
+  border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;font-family:inherit;
+}
+.chip.on{background:var(--butter);border-color:transparent;font-weight:700;color:#3A2F10}
+.cta{
+  width:100%;margin-top:18px;border:0;cursor:pointer;border-radius:999px;
+  padding:14px;font-size:15.5px;font-weight:700;color:#fff;font-family:inherit;
+  background:var(--clay);box-shadow:0 16px 30px -16px rgba(228,90,50,.9);
+}
+.cta:active{transform:translateY(1px)}
+.cta.olive{background:var(--olive);box-shadow:0 16px 30px -16px rgba(63,94,52,.9)}
+
+.result{margin-top:16px;border-top:1px dashed var(--line);padding-top:15px;display:none}
+.result.show{display:block}
+.result .lk{
+  background:var(--cream);border:1px solid var(--line);border-radius:13px;
+  padding:11px 13px;font-size:12px;color:var(--olive);word-break:break-all;line-height:1.6;
+  max-height:96px;overflow:auto;
+}
+.result .hint{font-size:12px;color:var(--muted);margin:9px 2px 11px}
+.result .warnfile{color:var(--amber);font-weight:600}
+
+.list-head{display:flex;align-items:center;justify-content:space-between;margin:20px 4px 10px}
+.list-head h3{margin:0;font-size:14.5px}
+.linkbtn{border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:30px 10px;background:transparent;border:1px dashed var(--line);border-radius:18px}
+
+.order{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 15px;margin-bottom:10px}
+.order.soon{border-color:#F0D59A;background:#FFFCF4}
+.order.over{opacity:.72}
+.o-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.who{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:8px;min-width:0}
+.who span.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+.badge{flex:0 0 auto;font-size:10.5px;padding:2.5px 9px;border-radius:999px;font-weight:600}
+.badge.run{background:#EDF3E7;color:var(--olive)}
+.badge.soon{background:#FBECCB;color:var(--amber)}
+.badge.over{background:#EFEAE1;color:var(--muted)}
+.badge.wait{background:#EAF0F4;color:#5A7184}
+.rem{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.5px;flex:0 0 auto}
+.rem.soon{color:var(--amber)}
+.rem.over{color:var(--muted);font-size:15px;font-weight:600}
+.rem.wait{color:#5A7184;font-size:14px}
+.o-sub{font-size:11.5px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.acts{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.mini{
+  border:1px solid var(--line);background:var(--field);color:var(--ink);
+  border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit;
+}
+.mini.primary{background:var(--olive);border-color:var(--olive);color:#fff;font-weight:600}
+.mini.hot{background:var(--butter);border-color:transparent;color:#3A2F10;font-weight:700}
+.mini.stop{color:var(--soft-red)}
+.backup{display:flex;justify-content:center;gap:18px;margin-top:22px;font-size:12px}
+.backup button{border:0;background:none;color:var(--muted);cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
+.backup .danger{color:var(--soft-red)}
+
+/* 买家页 */
+.buyer{text-align:center;padding:28px 22px 24px}
+.buyer .brand{justify-content:center;margin-bottom:6px}
+.bid{font-size:12px;color:var(--muted);margin-bottom:18px;word-break:break-all}
+.clock{font-size:52px;font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1.1;color:var(--ink)}
+.clock.soon{color:var(--amber)}
+.clock.over{color:var(--muted);font-size:34px;letter-spacing:2px}
+.clock.wait{color:#5A7184;font-size:34px}
+.clabel{font-size:11.5px;letter-spacing:3px;color:var(--muted);margin:7px 0 18px}
+.bar{height:8px;border-radius:99px;background:#F1E8D8;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--butter);transition:width .6s linear}
+.bar i.soon{background:var(--amber)}
+.bar i.over{background:#C9BFB0}
+.times{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin:9px 1px 18px;font-variant-numeric:tabular-nums}
+.tip{
+  text-align:left;background:var(--cream);border:1px solid var(--line);border-radius:14px;
+  padding:12px 14px;font-size:12.5px;color:#6E6557;line-height:1.75;margin-bottom:14px;
+}
+.toast{
+  position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(10px);
+  background:#2E2A24;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;
+  opacity:0;pointer-events:none;transition:.22s;max-width:88vw;text-align:center;
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (min-width:600px){ body{padding-top:48px} }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var KEY = 'rent_simple_v1';
+var app = document.getElementById('app');
+var toastEl = document.getElementById('toast');
+var toastTimer = null;
+var mode = 'admin';
+var LAST_URL = '';
+
+function pad(n){ return n < 10 ? '0' + n : '' + n; }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function toast(msg){
+  toastEl.textContent = msg; toastEl.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 1800);
+}
+function copy(text, okMsg){
+  function done(){ toast(okMsg || '已复制'); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+  } else { fallback(); }
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch(e){ toast('复制失败，请长按选择'); }
+    ta.remove();
+  }
+}
+function dt(ts){
+  var d = new Date(ts);
+  return pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function toLocalInput(ts){
+  var d = new Date(ts - new Date().getTimezoneOffset()*60000);
+  return d.toISOString().slice(0,16);
+}
+function hms(ms){
+  if (ms < 0) ms = 0;
+  var s = Math.floor(ms/1000), h = Math.floor(s/3600), m = Math.floor((s%3600)/60), ss = s%60;
+  return pad(h) + ':' + pad(m) + ':' + pad(ss);
+}
+function humanLeft(ms){
+  var m = Math.max(1, Math.ceil(ms/60000));
+  if (m >= 60) { var h = Math.floor(m/60), r = m%60; return h + '小时' + (r ? r+'分' : ''); }
+  return m + '分钟';
+}
+function durName(min){
+  if (min >= 60 && min % 60 === 0) return (min/60) + ' 小时';
+  var h = Math.floor(min/60), m = min%60;
+  return (h ? h+'小时' : '') + (m ? m+'分' : '');
+}
+function newId(){
+  return 'R' + Date.now().toString(36).slice(-4).toUpperCase() + Math.random().toString(36).slice(2,4).toUpperCase();
+}
+
+/* ---------- 存取（首次自动迁移旧版本地订单） ---------- */
+var OLD_FULL_KEY = 'ys_cloudtime_v2';
+var OLD_SIMPLE_KEY = 'rent-ledger-2601';
+var MIGRATED_COUNT = 0;
+
+function normOrder(x){
+  if (!x) return null;
+  var start = Number(x.startAt != null ? x.startAt : x.t);
+  var min = Number(x.min != null ? x.min : x.m);
+  var end = Number(x.endAt);
+  if (!end && start && min) end = start + min*60000;
+  if (!x.id && x.n != null) x.id = 'L' + x.n;
+  if (!x.id || !end) return null;
+  if (!min) min = Math.max(1, Math.round((end - (start||end))/60000)) || 60;
+  return {
+    id: String(x.id),
+    nick: x.nick || x.label || '买家',
+    min: min,
+    startAt: start || (end - min*60000),
+    endAt: end,
+    createdAt: Number(x.createdAt) || start || Date.now()
+  };
+}
+function load(){
+  var cur = [];
+  try {
+    var a = JSON.parse(localStorage.getItem(KEY) || '[]');
+    if (Array.isArray(a)) cur = a.filter(Boolean);
+  } catch(e){ cur = []; }
+
+  if (!localStorage.getItem(KEY + '_migrated_v1')) {
+    var seen = {};
+    cur.forEach(function(o){ if (o && o.id) seen[o.id] = 1; });
+    function absorb(list){
+      (list || []).forEach(function(x){
+        if (!x || x.status === 'void') return;
+        var n = normOrder(x);
+        if (n && !seen[n.id]) { seen[n.id] = 1; cur.push(n); MIGRATED_COUNT++; }
+      });
+    }
+    try {
+      var full = JSON.parse(localStorage.getItem(OLD_FULL_KEY) || 'null');
+      if (full && Array.isArray(full.orders)) absorb(full.orders);
+    } catch(e){}
+    try {
+      var simple = JSON.parse(localStorage.getItem(OLD_SIMPLE_KEY) || 'null');
+      if (Array.isArray(simple)) absorb(simple);
+    } catch(e){}
+    try {
+      localStorage.setItem(KEY, JSON.stringify(cur));
+      localStorage.setItem(KEY + '_migrated_v1', '1');
+    } catch(e){}
+  }
+  return cur;
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(orders)); } catch(e){} }
+var orders = load();
+
+/* ---------- 紧凑链接：id|昵称|分钟|开始秒36|结束秒36 ---------- */
+function b64e(s){
+  var bytes = new TextEncoder().encode(s), bin = '';
+  bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64d(s){
+  var b = s.replace(/-/g,'+').replace(/_/g,'/');
+  b += '='.repeat((4 - b.length % 4) % 4);
+  var bin = atob(b), arr = Uint8Array.from(bin, function(c){ return c.charCodeAt(0); });
+  return new TextDecoder().decode(arr);
+}
+function payloadOf(o){
+  return b64e([o.id, (o.nick||'').replace(/\|/g,'｜'), o.min,
+    Math.floor(o.startAt/1000).toString(36), Math.floor(o.endAt/1000).toString(36)].join('|'));
+}
+function parsePayload(p){
+  try{
+    var a = b64d(p).split('|');
+    if (a.length < 5) return null;
+    return { id:a[0], nick:a[1], min:Number(a[2]),
+      s:parseInt(a[3],36)*1000, e:parseInt(a[4],36)*1000 };
+  }catch(e){ return null; }
+}
+function linkOf(o){
+  return location.href.split('?')[0] + '?p=' + payloadOf(o);
+}
+
+/* ================= 卖家后台 ================= */
+var PRESETS = [60,180,360,600,720,1440];
+
+function renderAdmin(){
+  mode = 'admin';
+  app.innerHTML =
+    '<div class="brand">' +
+      '<span class="logo">⏱</span>' +
+      '<div><b>租号计时</b><i>确认收款后再开租，到点自动结束</i></div>' +
+      '<div class="statline" id="stat"></div>' +
+    '</div>' +
+
+    '<section class="card">' +
+      '<h2>开一单</h2>' +
+      '<label class="f">买家昵称 / 单号</label>' +
+      '<input id="nick" placeholder="例：小王 / 尾号 1234" autocomplete="off">' +
+      '<label class="f">时长</label>' +
+      '<div class="chips" id="chips">' +
+        PRESETS.map(function(m){
+          var label = m>=60 ? (m/60)+'小时' : m+'分';
+          return '<button type="button" class="chip'+(m===180?' on':'')+'" data-m="'+m+'">'+label+'</button>';
+        }).join('') +
+      '</div>' +
+      '<div class="row2">' +
+        '<div><label class="f">分钟数</label><input id="mins" type="number" min="1" value="180"></div>' +
+        '<div><label class="f">开始时间</label><input id="start" type="datetime-local"></div>' +
+      '</div>' +
+      '<button class="cta" id="openBtn">开租 · 生成计时链接</button>' +
+      '<div class="result" id="result">' +
+        '<div class="lk" id="lk"></div>' +
+        '<div class="hint" id="lhint"></div>' +
+        '<button class="cta olive" id="copyLast">复制链接发给买家</button>' +
+      '</div>' +
+    '</section>' +
+
+    '<div class="list-head"><h3>订单</h3>' +
+      '<button class="linkbtn" id="clearEnded">清除已结束</button></div>' +
+    '<div id="list"></div>' +
+
+    '<div class="backup">' +
+      '<button id="exportBtn">导出备份</button>' +
+      '<button id="importBtn">导入</button>' +
+      '<button id="wipeBtn" class="danger">清空全部</button>' +
+      '<input type="file" id="fileInput" accept="application/json" hidden>' +
+    '</div>';
+
+  document.getElementById('start').value = toLocalInput(Date.now());
+
+  var chips = document.getElementById('chips');
+  var mins = document.getElementById('mins');
+  chips.addEventListener('click', function(e){
+    var c = e.target.closest('.chip'); if (!c) return;
+    Array.prototype.forEach.call(chips.children, function(x){ x.classList.remove('on'); });
+    c.classList.add('on');
+    mins.value = c.dataset.m;
+  });
+  mins.addEventListener('input', function(){
+    Array.prototype.forEach.call(chips.children, function(x){
+      x.classList.toggle('on', Number(x.dataset.m) === Number(mins.value));
+    });
+  });
+
+  document.getElementById('openBtn').addEventListener('click', createOrder);
+  document.getElementById('copyLast').addEventListener('click', function(){
+    if (LAST_URL) copy(LAST_URL);
+  });
+  document.getElementById('clearEnded').addEventListener('click', function(){
+    var n = orders.filter(function(o){ return o.endAt <= Date.now(); }).length;
+    if (!n) return toast('没有已结束的单');
+    if (!confirm('清除 '+n+' 条已结束订单？不影响已发出的买家链接。')) return;
+    orders = orders.filter(function(o){ return o.endAt > Date.now(); });
+    save(); renderAll();
+  });
+  document.getElementById('list').addEventListener('click', onListClick);
+  document.getElementById('exportBtn').addEventListener('click', exportJson);
+  document.getElementById('importBtn').addEventListener('click', function(){
+    document.getElementById('fileInput').click();
+  });
+  document.getElementById('fileInput').addEventListener('change', importJson);
+  document.getElementById('wipeBtn').addEventListener('click', function(){
+    if (!confirm('清空本机全部订单？建议先导出备份。')) return;
+    orders = []; save(); renderAll(); toast('已清空');
+  });
+
+  renderAll();
+}
+
+function renderAll(){ renderStat(); renderList(); }
+
+function renderStat(){
+  var now = Date.now(), t0 = new Date(); t0.setHours(0,0,0,0);
+  var running = orders.filter(function(o){ return now >= o.startAt && now < o.endAt; }).length;
+  var today = orders.filter(function(o){ return o.startAt >= t0.getTime(); }).length;
+  var el = document.getElementById('stat');
+  if (el) el.innerHTML = '进行中 <b>'+running+'</b><br>今日 '+today+' 单';
+}
+
+function stateOf(o, now){
+  if (now < o.startAt) return 'wait';
+  if (now >= o.endAt) return 'over';
+  if (o.endAt - now <= 5*60000) return 'soon';
+  return 'run';
+}
+
+function renderList(){
+  var box = document.getElementById('list');
+  if (!box) return;
+  var now = Date.now();
+  var active = orders.filter(function(o){ return o.endAt > now; }).sort(function(a,b){ return a.endAt-b.endAt; });
+  var ended  = orders.filter(function(o){ return o.endAt <= now; }).sort(function(a,b){ return b.endAt-a.endAt; });
+  var list = active.concat(ended);
+
+  if (!list.length) {
+    box.innerHTML = '<div class="empty">还没有订单。填好昵称和时长，点「开租」。</div>';
+    return;
+  }
+
+  var stateText = { run:'计时中', soon:'快到期', over:'已结束', wait:'待开始' };
+  box.innerHTML = list.map(function(o){
+    var st = stateOf(o, now);
+    var right;
+    if (st === 'over') right = '<div class="rem over">已结束</div>';
+    else if (st === 'wait') right = '<div class="rem wait">待开始</div>';
+    else right = '<div class="rem '+st+'">'+hms(o.endAt-now)+'</div>';
+
+    var urge = (st === 'soon' || st === 'over')
+      ? '<button class="mini hot" data-act="urge" data-id="'+o.id+'">催续费</button>' : '';
+
+    return '<article class="order '+st+'">' +
+      '<div class="o-top">' +
+        '<div class="who"><span class="nm">'+esc(o.nick || '买家')+'</span>' +
+          '<span class="badge '+st+'">'+stateText[st]+'</span></div>' +
+        right +
+      '</div>' +
+      '<div class="o-sub">'+o.id+' · '+durName(o.min)+' · '+dt(o.startAt)+' → '+dt(o.endAt)+'</div>' +
+      '<div class="acts">' +
+        '<button class="mini primary" data-act="copy" data-id="'+o.id+'">复制链接</button>' +
+        urge +
+        '<button class="mini" data-act="add" data-id="'+o.id+'" data-m="60">+1小时</button>' +
+        '<button class="mini" data-act="add" data-id="'+o.id+'" data-m="180">+3小时</button>' +
+        '<button class="mini stop" data-act="stop" data-id="'+o.id+'">结束</button>' +
+      '</div>' +
+    '</article>';
+  }).join('');
+}
+
+function findOrder(id){ return orders.find(function(o){ return o.id === id; }); }
+
+function onListClick(e){
+  var btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  var o = findOrder(btn.dataset.id);
+  if (!o) return;
+  var act = btn.dataset.act;
+
+  if (act === 'copy') {
+    copy(linkOf(o));
+  }
+  if (act === 'urge') {
+    var now = Date.now(), left = o.endAt - now;
+    var tail = left <= 0 ? '已经到时间了' : '还剩 ' + humanLeft(left);
+    copy('老板，订单 '+o.id+'（'+(o.nick||'买家')+'）'+tail+'，要续的话回我一声，马上给你加时。', '催续费话术已复制');
+  }
+  if (act === 'add') {
+    var mins = Number(btn.dataset.m) || 60;
+    var base = Math.max(o.endAt, Date.now());
+    o.endAt = base + mins*60000;
+    o.min += mins;
+    save(); renderAll(); showResult(o);
+    copy(linkOf(o), '已加时，新链接已复制');
+  }
+  if (act === 'stop') {
+    if (!confirm('提前结束这一单？买家页面会立刻显示已结束。')) return;
+    o.endAt = Date.now(); save(); renderAll(); toast('已结束');
+  }
+}
+
+function createOrder(){
+  var nick = (document.getElementById('nick').value || '').trim() || '闲鱼买家';
+  var mins = Math.max(1, Math.min(43200, Number(document.getElementById('mins').value) || 180));
+  var sv = document.getElementById('start').value;
+  var startAt = sv ? new Date(sv).getTime() : Date.now();
+  if (isNaN(startAt)) startAt = Date.now();
+
+  var o = {
+    id: newId(), nick: nick, min: mins,
+    startAt: startAt, endAt: startAt + mins*60000,
+    createdAt: Date.now()
+  };
+  orders.unshift(o); save();
+  renderAll(); showResult(o);
+  copy(linkOf(o), '计时链接已复制');
+
+  document.getElementById('nick').value = '';
+  document.getElementById('start').value = toLocalInput(Date.now());
+}
+
+function showResult(o){
+  LAST_URL = linkOf(o);
+  var box = document.getElementById('result');
+  document.getElementById('lk').textContent = LAST_URL;
+  var hint = '买家打开后按设定时间倒计时，刷新、转发都不会重新计时。';
+  if (location.protocol === 'file:') {
+    hint = '<span class="warnfile">当前是本地文件，这条链接只能在这台电脑打开；要发给买家，需先把本文件上线成网址。</span>';
+  }
+  document.getElementById('lhint').innerHTML = hint;
+  box.classList.add('show');
+}
+
+function exportJson(){
+  var blob = new Blob([JSON.stringify(orders, null, 2)], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '租号计时备份-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+  toast('已导出');
+}
+function importJson(e){
+  var f = e.target.files && e.target.files[0];
+  if (!f) return;
+  var fr = new FileReader();
+  fr.onload = function(){
+    try {
+      var data = JSON.parse(fr.result);
+      var arr = Array.isArray(data) ? data : data.orders;
+      if (!Array.isArray(arr)) throw 0;
+      orders = arr.filter(function(o){ return o && o.id && o.endAt; });
+      save(); renderAll(); toast('导入成功');
+    } catch(err){ toast('文件格式不对'); }
+  };
+  fr.readAsText(f);
+  e.target.value = '';
+}
+
+/* ================= 买家计时页 ================= */
+var BUYER = null;
+function renderBuyer(p){
+  mode = 'buyer';
+  var d = parsePayload(p);
+  if (!d) {
+    app.innerHTML = '<section class="card buyer"><div class="clock over">链接不完整</div>' +
+      '<div class="tip">这条计时链接可能被截断了，请联系卖家重新发一条完整链接。</div></section>';
+    return;
+  }
+  BUYER = d;
+  app.innerHTML =
+    '<section class="card buyer">' +
+      '<div class="brand" style="justify-content:center"><span class="logo">⏱</span>' +
+        '<div style="text-align:left"><b>租号计时</b><i>'+esc(d.nick||'买家')+'</i></div></div>' +
+      '<div class="bid">单号 '+esc(d.id)+' · '+durName(d.min)+'</div>' +
+      '<div class="clock" id="bClock">--:--:--</div>' +
+      '<div class="clabel" id="bLabel">剩余时间</div>' +
+      '<div class="bar"><i id="bBar"></i></div>' +
+      '<div class="times"><span id="bStart"></span><span id="bEnd"></span></div>' +
+      '<div class="tip">账号密码在原聊天里单独发送，本页面不保存密码。<br>计时到点自动结束，刷新或重新打开都会接着走；要续租直接点下面。</div>' +
+      '<button class="cta olive" id="bRenew">复制续租话术</button>' +
+    '</section>';
+
+  document.getElementById('bStart').textContent = '开始 ' + dt(d.s);
+  document.getElementById('bEnd').textContent = '到期 ' + dt(d.e);
+  document.getElementById('bRenew').addEventListener('click', function(){
+    copy('老板，订单 '+d.id+'（'+(d.nick||'')+'）我想续租，麻烦加时。', '续租话术已复制，去发给卖家');
+  });
+  tickBuyer();
+}
+
+function tickBuyer(){
+  if (mode !== 'buyer' || !BUYER) return;
+  var d = BUYER, now = Date.now();
+  var clock = document.getElementById('bClock');
+  var label = document.getElementById('bLabel');
+  var bar = document.getElementById('bBar');
+  if (!clock) return;
+
+  var total = Math.max(1, d.e - d.s);
+  var pct, ms;
+
+  if (now < d.s) {
+    ms = d.s - now; pct = 0;
+    clock.className = 'clock wait'; clock.textContent = hms(ms);
+    label.textContent = '距 开 始';
+    bar.className = ''; bar.style.width = '0%';
+  } else if (now >= d.e) {
+    ms = 0; pct = 1;
+    clock.className = 'clock over'; clock.textContent = '时间到';
+    label.textContent = '本 次 租 期 已 结 束';
+    bar.className = 'over'; bar.style.width = '100%';
+  } else {
+    ms = d.e - now;
+    pct = Math.min(1, Math.max(0, (now - d.s)/total));
+    var soon = ms <= 5*60000;
+    clock.className = 'clock' + (soon ? ' soon' : '');
+    clock.textContent = hms(ms);
+    label.textContent = soon ? '快到期了，要续赶紧说' : '剩 余 时 间';
+    bar.className = soon ? 'soon' : '';
+    bar.style.width = (pct*100).toFixed(1) + '%';
+  }
+}
+
+/* ---------- 启动 ---------- */
+var params = new URLSearchParams(location.search);
+var p = params.get('p');
+if (p) renderBuyer(p);
+else {
+  renderAdmin();
+  if (MIGRATED_COUNT > 0) {
+    setTimeout(function(){ toast('已自动恢复旧版 ' + MIGRATED_COUNT + ' 条订单'); }, 350);
+  }
+}
+
+setInterval(function(){
+  if (mode === 'admin') { renderStat(); renderList(); }
+  else tickBuyer();
+}, 1000);
+</script>
+</body>
+</html>
