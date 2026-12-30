@@ -86,6 +86,15 @@ input:focus{border-color:var(--clay);background:#fff}
 .rem.over{color:var(--muted);font-size:15px;font-weight:600}
 .rem.wait{color:#5A7184;font-size:14px}
 .o-sub{font-size:11.5px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.o-acct{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px}
+.acct-tag{
+  display:inline-flex;align-items:center;gap:5px;max-width:100%;border:0;cursor:pointer;
+  background:#EDF3E7;color:var(--olive);border-radius:999px;padding:4px 11px;
+  font-size:12px;font-weight:700;font-family:inherit;
+}
+.acct-tag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-tag:active{background:#DDE9D4}
+.acct-none{font-size:11.5px;color:#B4AA9B}
 .acts{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
 .mini{
   border:1px solid var(--line);background:var(--field);color:var(--ink);
@@ -201,6 +210,7 @@ function normOrder(x){
   return {
     id: String(x.id),
     nick: x.nick || x.label || '买家',
+    acct: typeof x.acct === 'string' ? x.acct : '',
     min: min,
     startAt: start || (end - min*60000),
     endAt: end,
@@ -286,6 +296,9 @@ function renderAdmin(){
       '<h2>开一单</h2>' +
       '<label class="f">买家昵称 / 单号</label>' +
       '<input id="nick" placeholder="例：小王 / 尾号 1234" autocomplete="off">' +
+      '<label class="f">登录账号 / 号编号（选填，仅你可见）</label>' +
+      '<input id="acct" list="acctHistory" placeholder="例：1号机 / 手机号 / 扫码号" autocomplete="off">' +
+      '<datalist id="acctHistory"></datalist>' +
       '<label class="f">时长</label>' +
       '<div class="chips" id="chips">' +
         PRESETS.map(function(m){
@@ -317,6 +330,11 @@ function renderAdmin(){
     '</div>';
 
   document.getElementById('start').value = toLocalInput(Date.now());
+
+  var acctNames = {};
+  orders.forEach(function(o){ if (o.acct) acctNames[o.acct] = 1; });
+  document.getElementById('acctHistory').innerHTML =
+    Object.keys(acctNames).map(function(a){ return '<option value="'+esc(a)+'">'; }).join('');
 
   var chips = document.getElementById('chips');
   var mins = document.getElementById('mins');
@@ -405,8 +423,14 @@ function renderList(){
         right +
       '</div>' +
       '<div class="o-sub">'+o.id+' · '+durName(o.min)+' · '+dt(o.startAt)+' → '+dt(o.endAt)+'</div>' +
+      '<div class="o-acct">' +
+        (o.acct
+          ? '<button type="button" class="acct-tag" data-act="copyacct" data-id="'+o.id+'" title="点击复制账号">🎮 <span>'+esc(o.acct)+'</span></button>'
+          : '<span class="acct-none">未登记账号</span>') +
+      '</div>' +
       '<div class="acts">' +
         '<button class="mini primary" data-act="copy" data-id="'+o.id+'">复制链接</button>' +
+        '<button class="mini" data-act="editacct" data-id="'+o.id+'">'+(o.acct?'改账号':'登记账号')+'</button>' +
         urge +
         '<button class="mini" data-act="add" data-id="'+o.id+'" data-m="60">+1小时</button>' +
         '<button class="mini" data-act="add" data-id="'+o.id+'" data-m="180">+3小时</button>' +
@@ -427,6 +451,16 @@ function onListClick(e){
 
   if (act === 'copy') {
     copy(linkOf(o));
+  }
+  if (act === 'copyacct') {
+    if (o.acct) copy(o.acct, '登录账号已复制');
+  }
+  if (act === 'editacct') {
+    var acctInput = window.prompt('这一单登录的账号 / 号编号（留空可清除）：', o.acct || '');
+    if (acctInput === null) return;
+    o.acct = acctInput.trim();
+    save(); renderAll();
+    toast(o.acct ? '账号已保存' : '已清除账号');
   }
   if (act === 'urge') {
     var now = Date.now(), left = o.endAt - now;
@@ -449,13 +483,14 @@ function onListClick(e){
 
 function createOrder(){
   var nick = (document.getElementById('nick').value || '').trim() || '闲鱼买家';
+  var acct = (document.getElementById('acct').value || '').trim();
   var mins = Math.max(1, Math.min(43200, Number(document.getElementById('mins').value) || 180));
   var sv = document.getElementById('start').value;
   var startAt = sv ? new Date(sv).getTime() : Date.now();
   if (isNaN(startAt)) startAt = Date.now();
 
   var o = {
-    id: newId(), nick: nick, min: mins,
+    id: newId(), nick: nick, acct: acct, min: mins,
     startAt: startAt, endAt: startAt + mins*60000,
     createdAt: Date.now()
   };
@@ -464,6 +499,7 @@ function createOrder(){
   copy(linkOf(o), '计时链接已复制');
 
   document.getElementById('nick').value = '';
+  document.getElementById('acct').value = '';
   document.getElementById('start').value = toLocalInput(Date.now());
 }
 
