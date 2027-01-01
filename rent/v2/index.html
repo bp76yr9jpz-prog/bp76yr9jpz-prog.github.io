@@ -26,7 +26,6 @@ body{
 .brand i{font-style:normal;font-size:12px;color:var(--muted)}
 .statline{margin-left:auto;font-size:12px;color:var(--muted);text-align:right;line-height:1.5}
 .statline b{color:var(--olive);font-size:14px;font-variant-numeric:tabular-nums}
-
 .card{
   background:var(--card);border:1px solid var(--line);border-radius:22px;
   padding:19px 18px;margin-bottom:14px;
@@ -54,7 +53,6 @@ input:focus{border-color:var(--clay);background:#fff}
 }
 .cta:active{transform:translateY(1px)}
 .cta.olive{background:var(--olive);box-shadow:0 16px 30px -16px rgba(63,94,52,.9)}
-
 .result{margin-top:16px;border-top:1px dashed var(--line);padding-top:15px;display:none}
 .result.show{display:block}
 .result .lk{
@@ -64,12 +62,10 @@ input:focus{border-color:var(--clay);background:#fff}
 }
 .result .hint{font-size:12px;color:var(--muted);margin:9px 2px 11px}
 .result .warnfile{color:var(--amber);font-weight:600}
-
 .list-head{display:flex;align-items:center;justify-content:space-between;margin:20px 4px 10px}
 .list-head h3{margin:0;font-size:14.5px}
 .linkbtn{border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
 .empty{text-align:center;color:var(--muted);font-size:13px;padding:30px 10px;background:transparent;border:1px dashed var(--line);border-radius:18px}
-
 .order{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 15px;margin-bottom:10px}
 .order.soon{border-color:#F0D59A;background:#FFFCF4}
 .order.over{opacity:.72}
@@ -103,10 +99,9 @@ input:focus{border-color:var(--clay);background:#fff}
 .mini.primary{background:var(--olive);border-color:var(--olive);color:#fff;font-weight:600}
 .mini.hot{background:var(--butter);border-color:transparent;color:#3A2F10;font-weight:700}
 .mini.stop{color:var(--soft-red)}
-.backup{display:flex;justify-content:center;gap:18px;margin-top:22px;font-size:12px}
+.backup{display:flex;justify-content:center;gap:18px;margin-top:22px;font-size:12px;flex-wrap:wrap}
 .backup button{border:0;background:none;color:var(--muted);cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
 .backup .danger{color:var(--soft-red)}
-
 .buyer{text-align:center;padding:28px 22px 24px}
 .buyer .brand{justify-content:center;margin-bottom:6px}
 .bid{font-size:12px;color:var(--muted);margin-bottom:18px;word-break:break-all}
@@ -136,7 +131,6 @@ input:focus{border-color:var(--clay);background:#fff}
 <body>
 <div class="app" id="app"></div>
 <div class="toast" id="toast"></div>
-
 <script>
 var KEY = 'rent_simple_v1';
 var app = document.getElementById('app');
@@ -144,7 +138,6 @@ var toastEl = document.getElementById('toast');
 var toastTimer = null;
 var mode = 'admin';
 var LAST_URL = '';
-
 function pad(n){ return n < 10 ? '0' + n : '' + n; }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -191,11 +184,9 @@ function durName(min){
 function newId(){
   return 'R' + Date.now().toString(36).slice(-4).toUpperCase() + Math.random().toString(36).slice(2,4).toUpperCase();
 }
-
 var OLD_FULL_KEY = 'ys_cloudtime_v2';
 var OLD_SIMPLE_KEY = 'rent-ledger-2601';
 var MIGRATED_COUNT = 0;
-
 function normOrder(x){
   if (!x) return null;
   var start = Number(x.startAt != null ? x.startAt : x.t);
@@ -221,7 +212,6 @@ function load(){
     var a = JSON.parse(localStorage.getItem(KEY) || '[]');
     if (Array.isArray(a)) cur = a.filter(Boolean);
   } catch(e){ cur = []; }
-
   if (!localStorage.getItem(KEY + '_migrated_v1')) {
     var seen = {};
     cur.forEach(function(o){ if (o && o.id) seen[o.id] = 1; });
@@ -249,7 +239,6 @@ function load(){
 }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(orders)); } catch(e){} }
 var orders = load();
-
 function b64e(s){
   var bytes = new TextEncoder().encode(s), bin = '';
   bytes.forEach(function(b){ bin += String.fromCharCode(b); });
@@ -276,9 +265,7 @@ function parsePayload(p){
 function linkOf(o){
   return location.href.split('?')[0] + '?p=' + payloadOf(o);
 }
-
 var PRESETS = [60,180,360,600,720,1440];
-
 function renderAdmin(){
   mode = 'admin';
   app.innerHTML =
@@ -287,7 +274,6 @@ function renderAdmin(){
       '<div><b>租号计时</b><i>确认收款后再开租，到点自动结束</i></div>' +
       '<div class="statline" id="stat"></div>' +
     '</div>' +
-
     '<section class="card">' +
       '<h2>开一单</h2>' +
       '<label class="f">买家昵称 / 单号</label>' +
@@ -313,25 +299,20 @@ function renderAdmin(){
         '<button class="cta olive" id="copyLast">复制链接发给买家</button>' +
       '</div>' +
     '</section>' +
-
     '<div class="list-head"><h3>订单</h3>' +
       '<button class="linkbtn" id="clearEnded">清除已结束</button></div>' +
     '<div id="list"></div>' +
-
     '<div class="backup">' +
       '<button id="exportBtn">导出备份</button>' +
       '<button id="importBtn">导入</button>' +
       '<button id="wipeBtn" class="danger">清空全部</button>' +
       '<input type="file" id="fileInput" accept="application/json" hidden>' +
     '</div>';
-
   document.getElementById('start').value = toLocalInput(Date.now());
-
   var acctNames = {};
   orders.forEach(function(o){ if (o.acct) acctNames[o.acct] = 1; });
   document.getElementById('acctHistory').innerHTML =
     Object.keys(acctNames).map(function(a){ return '<option value="'+esc(a)+'">'; }).join('');
-
   var chips = document.getElementById('chips');
   var mins = document.getElementById('mins');
   chips.addEventListener('click', function(e){
@@ -345,7 +326,6 @@ function renderAdmin(){
       x.classList.toggle('on', Number(x.dataset.m) === Number(mins.value));
     });
   });
-
   document.getElementById('openBtn').addEventListener('click', createOrder);
   document.getElementById('copyLast').addEventListener('click', function(){
     if (LAST_URL) copy(LAST_URL);
@@ -367,12 +347,9 @@ function renderAdmin(){
     if (!confirm('清空本机全部订单？建议先导出备份。')) return;
     orders = []; save(); renderAll(); toast('已清空');
   });
-
   renderAll();
 }
-
 function renderAll(){ renderStat(); renderList(); }
-
 function renderStat(){
   var now = Date.now(), t0 = new Date(); t0.setHours(0,0,0,0);
   var running = orders.filter(function(o){ return now >= o.startAt && now < o.endAt; }).length;
@@ -380,14 +357,12 @@ function renderStat(){
   var el = document.getElementById('stat');
   if (el) el.innerHTML = '进行中 <b>'+running+'</b><br>今日 '+today+' 单';
 }
-
 function stateOf(o, now){
   if (now < o.startAt) return 'wait';
   if (now >= o.endAt) return 'over';
   if (o.endAt - now <= 5*60000) return 'soon';
   return 'run';
 }
-
 function renderList(){
   var box = document.getElementById('list');
   if (!box) return;
@@ -395,12 +370,10 @@ function renderList(){
   var active = orders.filter(function(o){ return o.endAt > now; }).sort(function(a,b){ return a.endAt-b.endAt; });
   var ended  = orders.filter(function(o){ return o.endAt <= now; }).sort(function(a,b){ return b.endAt-a.endAt; });
   var list = active.concat(ended);
-
   if (!list.length) {
     box.innerHTML = '<div class="empty">还没有订单。填好昵称和时长，点「开租」。</div>';
     return;
   }
-
   var stateText = { run:'计时中', soon:'快到期', over:'已结束', wait:'待开始' };
   box.innerHTML = list.map(function(o){
     var st = stateOf(o, now);
@@ -408,10 +381,8 @@ function renderList(){
     if (st === 'over') right = '<div class="rem over">已结束</div>';
     else if (st === 'wait') right = '<div class="rem wait">待开始</div>';
     else right = '<div class="rem '+st+'">'+hms(o.endAt-now)+'</div>';
-
     var urge = (st === 'soon' || st === 'over')
       ? '<button class="mini hot" data-act="urge" data-id="'+o.id+'">催续费</button>' : '';
-
     return '<article class="order '+st+'">' +
       '<div class="o-top">' +
         '<div class="who"><span class="nm">'+esc(o.nick || '买家')+'</span>' +
@@ -435,22 +406,15 @@ function renderList(){
     '</article>';
   }).join('');
 }
-
 function findOrder(id){ return orders.find(function(o){ return o.id === id; }); }
-
 function onListClick(e){
   var btn = e.target.closest('[data-act]');
   if (!btn) return;
   var o = findOrder(btn.dataset.id);
   if (!o) return;
   var act = btn.dataset.act;
-
-  if (act === 'copy') {
-    copy(linkOf(o));
-  }
-  if (act === 'copyacct') {
-    if (o.acct) copy(o.acct, '登录账号已复制');
-  }
+  if (act === 'copy') { copy(linkOf(o)); }
+  if (act === 'copyacct') { if (o.acct) copy(o.acct, '登录账号已复制'); }
   if (act === 'editacct') {
     var acctInput = window.prompt('这一单登录的账号 / 号编号（留空可清除）：', o.acct || '');
     if (acctInput === null) return;
@@ -476,7 +440,6 @@ function onListClick(e){
     o.endAt = Date.now(); save(); renderAll(); toast('已结束');
   }
 }
-
 function createOrder(){
   var nick = (document.getElementById('nick').value || '').trim() || '闲鱼买家';
   var acct = (document.getElementById('acct').value || '').trim();
@@ -484,7 +447,6 @@ function createOrder(){
   var sv = document.getElementById('start').value;
   var startAt = sv ? new Date(sv).getTime() : Date.now();
   if (isNaN(startAt)) startAt = Date.now();
-
   var o = {
     id: newId(), nick: nick, acct: acct, min: mins,
     startAt: startAt, endAt: startAt + mins*60000,
@@ -493,12 +455,10 @@ function createOrder(){
   orders.unshift(o); save();
   renderAll(); showResult(o);
   copy(linkOf(o), '计时链接已复制');
-
   document.getElementById('nick').value = '';
   document.getElementById('acct').value = '';
   document.getElementById('start').value = toLocalInput(Date.now());
 }
-
 function showResult(o){
   LAST_URL = linkOf(o);
   var box = document.getElementById('result');
@@ -510,7 +470,6 @@ function showResult(o){
   document.getElementById('lhint').innerHTML = hint;
   box.classList.add('show');
 }
-
 function exportJson(){
   var blob = new Blob([JSON.stringify(orders, null, 2)], {type:'application/json'});
   var a = document.createElement('a');
@@ -536,7 +495,6 @@ function importJson(e){
   fr.readAsText(f);
   e.target.value = '';
 }
-
 var BUYER = null;
 function renderBuyer(p){
   mode = 'buyer';
@@ -559,7 +517,6 @@ function renderBuyer(p){
       '<div class="tip">账号密码在原聊天里单独发送，本页面不保存密码。<br>计时到点自动结束，刷新或重新打开都会接着走；要续租直接点下面。</div>' +
       '<button class="cta olive" id="bRenew">复制续租话术</button>' +
     '</section>';
-
   document.getElementById('bStart').textContent = '开始 ' + dt(d.s);
   document.getElementById('bEnd').textContent = '到期 ' + dt(d.e);
   document.getElementById('bRenew').addEventListener('click', function(){
@@ -567,7 +524,6 @@ function renderBuyer(p){
   });
   tickBuyer();
 }
-
 function tickBuyer(){
   if (mode !== 'buyer' || !BUYER) return;
   var d = BUYER, now = Date.now();
@@ -575,10 +531,8 @@ function tickBuyer(){
   var label = document.getElementById('bLabel');
   var bar = document.getElementById('bBar');
   if (!clock) return;
-
   var total = Math.max(1, d.e - d.s);
   var pct, ms;
-
   if (now < d.s) {
     ms = d.s - now; pct = 0;
     clock.className = 'clock wait'; clock.textContent = hms(ms);
@@ -600,7 +554,6 @@ function tickBuyer(){
     bar.style.width = (pct*100).toFixed(1) + '%';
   }
 }
-
 var params = new URLSearchParams(location.search);
 var p = params.get('p');
 if (p) renderBuyer(p);
@@ -610,11 +563,131 @@ else {
     setTimeout(function(){ toast('已自动恢复旧版 ' + MIGRATED_COUNT + ' 条订单'); }, 350);
   }
 }
-
 setInterval(function(){
   if (mode === 'admin') { renderStat(); renderList(); }
   else tickBuyer();
 }, 1000);
+(function(){
+  if (mode !== 'admin') return;
+  function enc(str){
+    var bytes = new TextEncoder().encode(str), bin = '';
+    for (var i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function dec(s){
+    var b = String(s).replace(/-/g,'+').replace(/_/g,'/');
+    b += '='.repeat((4 - b.length % 4) % 4);
+    var bin = atob(b), u = new Uint8Array(bin.length);
+    for (var i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(u);
+  }
+  function makeCode(){
+    return 'RENT1.' + enc(JSON.stringify({app:'rent', v:1, at:Date.now(), orders:orders}));
+  }
+  function parseCode(code){
+    var s = String(code||'').replace(/\s+/g,'');
+    var m = s.match(/RENT1\.([A-Za-z0-9_\-]+)/);
+    var data = JSON.parse(dec(m ? m[1] : s));
+    var arr = Array.isArray(data) ? data : (data.orders || []);
+    if (!Array.isArray(arr)) throw new Error('bad code');
+    return arr.filter(function(o){ return o && o.id && o.endAt; });
+  }
+  function mergeIn(incoming){
+    var map = {};
+    orders.forEach(function(o){ map[o.id] = o; });
+    incoming.forEach(function(o){
+      var cur = map[o.id];
+      var ot = Number(o.updatedAt || o.endAt || 0);
+      var ct = cur ? Number(cur.updatedAt || cur.endAt || 0) : -1;
+      if (!cur || ot >= ct) map[o.id] = o;
+    });
+    orders = Object.keys(map).map(function(id){ return map[id]; });
+    save(); renderAll();
+  }
+  var style = document.createElement('style');
+  style.textContent =
+    '.bk-mask{position:fixed;inset:0;background:rgba(46,42,36,.42);display:none;align-items:flex-end;justify-content:center;z-index:60;padding:18px 12px 26px}' +
+    '.bk-mask.show{display:flex}' +
+    '.bk-modal{background:#fff;border-radius:24px;max-width:520px;width:100%;padding:20px 18px 18px;max-height:86vh;overflow:auto;box-shadow:0 30px 70px -30px rgba(60,40,20,.6)}' +
+    '.bk-mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}' +
+    '.bk-mh b{font-size:16px}' +
+    '.bk-x{border:0;background:none;font-size:24px;line-height:1;color:#8A8175;cursor:pointer;font-family:inherit}' +
+    '.bk-hint{font-size:12.5px;color:#6E6557;line-height:1.7;margin:6px 0 10px}' +
+    '.bk-area{width:100%;box-sizing:border-box;min-height:132px;border:1px solid #F0E7D8;background:#FDFBF6;border-radius:14px;padding:12px;font-size:11.5px;line-height:1.6;color:#3F5E34;font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all;resize:vertical;outline:none}' +
+    '.bk-btn{width:100%;border:0;border-radius:999px;padding:13px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:12px;background:#E45A32;color:#fff}' +
+    '.bk-btn.olive{background:#3F5E34}' +
+    '.bk-btn.ghost{background:#FDFBF6;color:#2E2A24;border:1px solid #F0E7D8;margin-top:9px}';
+  document.head.appendChild(style);
+  var mask = document.createElement('div');
+  mask.className = 'bk-mask';
+  mask.innerHTML =
+    '<div class="bk-modal">' +
+      '<div class="bk-mh"><b id="bkTitle">微信备份码</b><button class="bk-x" id="bkX" aria-label="关闭">×</button></div>' +
+      '<div class="bk-hint" id="bkHint"></div>' +
+      '<textarea class="bk-area" id="bkArea" readonly></textarea>' +
+      '<button class="bk-btn" id="bkMain">复制备份码</button>' +
+      '<button class="bk-btn ghost" id="bkClose">关闭</button>' +
+    '</div>';
+  document.body.appendChild(mask);
+  var mode = 'backup';
+  var area = document.getElementById('bkArea');
+  var titleEl = document.getElementById('bkTitle');
+  var hintEl = document.getElementById('bkHint');
+  var mainBtn = document.getElementById('bkMain');
+  function closeMask(){ mask.classList.remove('show'); }
+  function openMask(m){
+    mode = m;
+    mask.classList.add('show');
+    if (m === 'backup') {
+      if (!orders.length && !confirm('当前没有订单，仍要生成空备份码吗？')) { closeMask(); return; }
+      titleEl.textContent = '微信备份码';
+      hintEl.innerHTML = '点下面按钮整段复制，发到微信「文件传输助手」或<b>收藏</b>保存（仅发自己，别发群）。换手机、清缓存后用「粘贴恢复」。';
+      area.value = makeCode();
+      area.readOnly = true;
+      mainBtn.textContent = '复制备份码';
+      mainBtn.className = 'bk-btn';
+    } else {
+      titleEl.textContent = '粘贴恢复';
+      hintEl.textContent = '把之前保存的 RENT1. 开头备份码整段粘贴进来，会与本机现有订单合并，不会删掉本机其他单。';
+      area.value = '';
+      area.readOnly = false;
+      area.placeholder = 'RENT1.……';
+      mainBtn.textContent = '解析并恢复';
+      mainBtn.className = 'bk-btn olive';
+    }
+  }
+  mainBtn.addEventListener('click', function(){
+    if (mode === 'backup') {
+      copy(area.value, '备份码已复制，去微信粘贴保存');
+    } else {
+      try {
+        var incoming = parseCode(area.value);
+        if (!incoming.length) { toast('备份码里没有可恢复的订单'); return; }
+        mergeIn(incoming);
+        closeMask();
+        toast('已恢复并合并 ' + incoming.length + ' 条订单');
+      } catch (e) {
+        toast('备份码不完整，请整段复制后重试');
+      }
+    }
+  });
+  document.getElementById('bkX').addEventListener('click', closeMask);
+  document.getElementById('bkClose').addEventListener('click', closeMask);
+  mask.addEventListener('click', function(e){ if (e.target === mask) closeMask(); });
+  function injectButtons(){
+    var bar = document.querySelector('.backup');
+    if (!bar || document.getElementById('bkCodeBtn')) return;
+    var b1 = document.createElement('button');
+    b1.id = 'bkCodeBtn'; b1.textContent = '微信备份码';
+    b1.addEventListener('click', function(){ openMask('backup'); });
+    var b2 = document.createElement('button');
+    b2.id = 'bkRestoreBtn'; b2.textContent = '粘贴恢复';
+    b2.addEventListener('click', function(){ openMask('restore'); });
+    bar.insertBefore(b2, bar.firstChild);
+    bar.insertBefore(b1, b2);
+  }
+  injectButtons();
+})();
 </script>
 <script src="./cloud.js?v=1"></script>
 </body>
