@@ -107,7 +107,6 @@ input:focus{border-color:var(--clay);background:#fff}
 .backup button{border:0;background:none;color:var(--muted);cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
 .backup .danger{color:var(--soft-red)}
 
-/* 买家页 */
 .buyer{text-align:center;padding:28px 22px 24px}
 .buyer .brand{justify-content:center;margin-bottom:6px}
 .bid{font-size:12px;color:var(--muted);margin-bottom:18px;word-break:break-all}
@@ -193,7 +192,6 @@ function newId(){
   return 'R' + Date.now().toString(36).slice(-4).toUpperCase() + Math.random().toString(36).slice(2,4).toUpperCase();
 }
 
-/* ---------- 存取（首次自动迁移旧版本地订单） ---------- */
 var OLD_FULL_KEY = 'ys_cloudtime_v2';
 var OLD_SIMPLE_KEY = 'rent-ledger-2601';
 var MIGRATED_COUNT = 0;
@@ -252,7 +250,6 @@ function load(){
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(orders)); } catch(e){} }
 var orders = load();
 
-/* ---------- 紧凑链接：id|昵称|分钟|开始秒36|结束秒36 ---------- */
 function b64e(s){
   var bytes = new TextEncoder().encode(s), bin = '';
   bytes.forEach(function(b){ bin += String.fromCharCode(b); });
@@ -280,7 +277,6 @@ function linkOf(o){
   return location.href.split('?')[0] + '?p=' + payloadOf(o);
 }
 
-/* ================= 卖家后台 ================= */
 var PRESETS = [60,180,360,600,720,1440];
 
 function renderAdmin(){
@@ -541,7 +537,6 @@ function importJson(e){
   e.target.value = '';
 }
 
-/* ================= 买家计时页 ================= */
 var BUYER = null;
 function renderBuyer(p){
   mode = 'buyer';
@@ -606,7 +601,6 @@ function tickBuyer(){
   }
 }
 
-/* ---------- 启动 ---------- */
 var params = new URLSearchParams(location.search);
 var p = params.get('p');
 if (p) renderBuyer(p);
@@ -622,5 +616,6 @@ setInterval(function(){
   else tickBuyer();
 }, 1000);
 </script>
+<script src="./cloud.js?v=1"></script>
 </body>
 </html>
